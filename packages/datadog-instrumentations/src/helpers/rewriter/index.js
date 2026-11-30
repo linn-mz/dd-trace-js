@@ -207,6 +207,7 @@ function createMatcher (dcModule) {
     postgresQueryLifecycle,
     postgresQueryPreparation,
   } = require('./transforms/postgres')
+  const { captureRouterLayerMatch, carryRouterLayerMatch } = require('./transforms/router')
 
   const matcher = create(instrumentations, dcModule)
 
@@ -227,6 +228,8 @@ function createMatcher (dcModule) {
   matcher.addTransform('postgresQueryHandlers', postgresQueryHandlers)
   matcher.addTransform('postgresQueryLifecycle', postgresQueryLifecycle)
   matcher.addTransform('postgresQueryPreparation', postgresQueryPreparation)
+  matcher.addTransform('captureRouterLayerMatch', captureRouterLayerMatch)
+  matcher.addTransform('carryRouterLayerMatch', carryRouterLayerMatch)
 
   return matcher
 }
