@@ -156,7 +156,7 @@ describe('AIGuard integration wiring', () => {
     integrations.disable()
 
     sinon.assert.calledOnceWithExactly(anthropic.enable, aiguard, true, true)
-    sinon.assert.calledOnceWithExactly(openai.enable, aiguard, true, true)
+    sinon.assert.calledOnceWithExactly(openai.enable, aiguard, true, true, true)
     sinon.assert.calledOnceWithExactly(vercelAi.enable, aiguard, true, true)
     sinon.assert.calledOnceWithExactly(mcp.enable, aiguard, true)
     sinon.assert.calledOnce(anthropic.disable)
@@ -182,17 +182,17 @@ describe('AIGuard integration wiring', () => {
     integrations.enable(aiguard, true, true, [], false)
 
     sinon.assert.notCalled(mcp.enable)
-    sinon.assert.calledOnceWithExactly(openai.enable, aiguard, true, true)
+    sinon.assert.calledOnceWithExactly(openai.enable, aiguard, true, true, false)
   })
 
-  it('does not enable the MCP checks when mcp is a disabled integration', () => {
+  it('does not enable the MCP checks or the OpenAI MCP link when mcp is a disabled integration', () => {
     const { integrations, anthropic, mcp, openai, vercelAi } = stubIntegrations()
     const aiguard = { evaluate }
 
     integrations.enable(aiguard, true, true, ['mcp'], true)
 
     sinon.assert.notCalled(mcp.enable)
-    sinon.assert.calledOnceWithExactly(openai.enable, aiguard, true, true)
+    sinon.assert.calledOnceWithExactly(openai.enable, aiguard, true, true, false)
     sinon.assert.calledOnceWithExactly(anthropic.enable, aiguard, true, true)
     sinon.assert.calledOnceWithExactly(vercelAi.enable, aiguard, true, true)
   })
@@ -239,11 +239,13 @@ describe('AIGuard integration wiring', () => {
 
   describe('with the MCP kill switch off', () => {
     const callToolInterceptChannel = channel('dd-trace:mcp:callTool:intercept')
+    const listToolsResultChannel = channel('dd-trace:mcp:listTools:result')
 
     it('subscribes to no MCP channel', () => {
       aiguard.enable({}, { aiguard: { ...config.aiguard, DD_AI_GUARD_MCP_ENABLED: false } })
 
       assert.strictEqual(callToolInterceptChannel.hasSubscribers, false)
+      assert.strictEqual(listToolsResultChannel.hasSubscribers, false)
       assert.strictEqual(publishChatIntercept().intercepted, true)
     })
 
@@ -251,6 +253,7 @@ describe('AIGuard integration wiring', () => {
       aiguard.enable({}, { aiguard: { ...config.aiguard, DD_AI_GUARD_DISABLED_INTEGRATIONS: ['mcp'] } })
 
       assert.strictEqual(callToolInterceptChannel.hasSubscribers, false)
+      assert.strictEqual(listToolsResultChannel.hasSubscribers, false)
       assert.strictEqual(publishChatIntercept().intercepted, true)
     })
 
@@ -258,10 +261,12 @@ describe('AIGuard integration wiring', () => {
       aiguard.enable({}, { aiguard: { ...config.aiguard, DD_AI_GUARD_MCP_ENABLED: true } })
 
       assert.strictEqual(callToolInterceptChannel.hasSubscribers, true)
+      assert.strictEqual(listToolsResultChannel.hasSubscribers, true)
 
       aiguard.disable()
 
       assert.strictEqual(callToolInterceptChannel.hasSubscribers, false)
+      assert.strictEqual(listToolsResultChannel.hasSubscribers, false)
     })
   })
 })

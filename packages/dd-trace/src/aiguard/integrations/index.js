@@ -14,16 +14,17 @@ let isEnabled = false
  * @param {boolean} block
  * @param {boolean} analyzeStreamResponses
  * @param {string[]} [disabledIntegrations] The integration names that have no automatic evaluation.
- * @param {boolean} [mcpEnabled] Whether to check MCP tool calls.
+ * @param {boolean} [mcpEnabled] Whether to check MCP tool calls and to link them to model requests.
  */
 function enable (aiguard, block, analyzeStreamResponses, disabledIntegrations = [], mcpEnabled) {
   if (isEnabled) return
 
-  // The 'mcp' name disables the MCP check.
+  // The 'mcp' name disables the MCP check. Without it, no listed tool is recorded, so the model
+  // integrations also stop the link of their tool calls to MCP servers.
   const mcp = mcpEnabled === true && !disabledIntegrations.includes('mcp')
 
   if (!disabledIntegrations.includes('anthropic')) anthropic.enable(aiguard, block, analyzeStreamResponses)
-  if (!disabledIntegrations.includes('openai')) openai.enable(aiguard, block, analyzeStreamResponses)
+  if (!disabledIntegrations.includes('openai')) openai.enable(aiguard, block, analyzeStreamResponses, mcp)
   if (!disabledIntegrations.includes('ai')) vercelAi.enable(aiguard, block, analyzeStreamResponses)
   if (mcp) mcpIntegration.enable(aiguard, block)
 
