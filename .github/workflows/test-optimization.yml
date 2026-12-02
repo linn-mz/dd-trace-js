@@ -252,7 +252,7 @@ jobs:
       matrix:
         # Keep the regular, failure video, and Test Optimization suites in separate lanes; together they exceed the
         # CI time budget. Both Test Optimization versions also run each adapter in its own lane.
-        # The shared "latest" resolves to Node 26.2.0; WebdriverIO 10.2 requires >=26.12.1 on Node 26.
+        # WebdriverIO 10.2 requires Node >=26.12.1 on Node 26; the tested Node 26 catalog entry must stay at or above that.
         # Use its supported Node 22 runtime for most lanes to avoid changing Node versions for unrelated jobs,
         # and add one lane on the newest Node 26 release (check-latest skips a stale runner-cached 26.x).
         include:
