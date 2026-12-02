@@ -254,7 +254,7 @@ jobs:
         # CI time budget. Both Test Optimization versions also run each adapter in its own lane.
         # The shared "latest" resolves to Node 26.2.0; WebdriverIO 10.2 requires >=26.12.1 on Node 26.
         # Use its supported Node 22 runtime for most lanes to avoid changing Node versions for unrelated jobs,
-        # and add one lane on the newest Node 26 release.
+        # and add one lane on the newest Node 26 release (check-latest skips a stale runner-cached 26.x).
         include:
           - node-version: oldest
             webdriverio-version: oldest
@@ -263,6 +263,7 @@ jobs:
             webdriverio-version: latest
             spec: webdriverio
           - node-version: '26'
+            check-latest: true
             webdriverio-version: latest
             spec: webdriverio
           - node-version: oldest
@@ -301,6 +302,7 @@ jobs:
       - uses: ./.github/actions/node
         with:
           version: ${{ matrix.node-version }}
+          check-latest: ${{ matrix.check-latest || false }}
       - uses: ./.github/actions/install
       - run: npm run test:instrumentations:ci
         if: matrix.spec == 'webdriverio.test-optimization' && matrix.adapter != 'jasmine'
